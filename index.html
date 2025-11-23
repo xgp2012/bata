@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>系统镜像库 - KyKyKy</title>
+    <style>
+        /* --- 基础样式重置和全局设置 --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box; /* 边框包含在宽高内 */
+        }
+
+        /* 设置根字体大小，rem 将基于此计算 */
+        html {
+            font-size: 16px; /* 标准基准大小 */
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4edf5 100%);
+            color: #333;
+            padding-bottom: 5rem; /* 使用 rem 替代 px，适应缩放 */
+            line-height: 1.6;
+            min-height: 100vh; /* 确保至少占满视口高度 */
+        }
+
+        /* --- 头部样式 --- */
+        header {
+            background: linear-gradient(90deg, #3498db, #2c3e50);
+            color: white;
+            text-align: center;
+            padding: 2rem 1rem; /* 使用 rem */
+            box-shadow: 0 0.25rem 0.75rem rgba(0,0,0,0.1); /* 使用 rem */
+        }
+        header h1 {
+            font-size: 1.5625rem; /* 25px / 16px */
+            margin-bottom: 0.3125rem; /* 5px / 16px */
+            letter-spacing: 0.0625rem; /* 1px / 16px */
+        }
+        header p {
+            font-size: 1.0625rem; /* ~17px / 16px */
+            opacity: 0.9;
+        }
+
+        /* --- 主要内容区域 --- */
+        .container {
+            max-width: 75rem; /* 1200px / 16px */
+            margin: 1.25rem auto; /* 使用 rem */
+            padding: 0 1.25rem; /* 使用 rem */
+        }
+
+        /* --- 搜索框样式 --- */
+        .search-container {
+            margin-bottom: 1.25rem; /* 使用 rem */
+            text-align: center;
+            background: white;
+            padding: 0.9375rem; /* 使用 rem */
+            border-radius: 0.625rem; /* 使用 rem */
+            box-shadow: 0 0.3125rem 0.9375rem rgba(0,0,0,0.08); /* 使用 rem */
+        }
+        #searchInput {
+            width: 100%;
+            max-width: 37.5rem; /* 600px / 16px */
+            padding: 0.75rem 1.25rem; /* 使用 rem */
+            font-size: 1rem; /* 与根字体同步 */
+            border: 0.125rem solid #3498db; /* 使用 rem */
+            border-radius: 1.875rem; /* 圆角输入框，使用 rem */
+            outline: none;
+            box-shadow: 0 0.125rem 0.5rem rgba(0,0,0,0.1); /* 使用 rem */
+        }
+        #searchInput:focus {
+            border-color: #e74c3c;
+            box-shadow: 0 0.125rem 0.75rem rgba(231, 76, 60, 0.2); /* 使用 rem */
+        }
+
+        /* --- 内容卡片样式 --- */
+        .category {
+            background: white;
+            border-radius: 0.625rem; /* 使用 rem */
+            box-shadow: 0 0.3125rem 0.9375rem rgba(0,0,0,0.08); /* 使用 rem */
+            margin-bottom: 0.9375rem; /* 使用 rem */
+            overflow: hidden;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .category:hover {
+             transform: translateY(-0.3125rem); /* 使用 rem */
+             box-shadow: 0 0.5rem 1.5625rem rgba(0,0,0,0.15); /* 使用 rem */
+        }
+        .category h2 {
+            background: linear-gradient(90deg, #2980b9, #3498db);
+            color: white;
+            padding: 0.9375rem 1.25rem; /* 使用 rem */
+            margin: 0;
+            font-size: 1.125rem; /* 使用 rem */
+        }
+        .item-list {
+            padding: 0.9375rem; /* 使用 rem */
+        }
+        .item {
+            padding: 0.75rem 0; /* 使用 rem */
+            border-bottom: 0.0625rem solid #eee; /* 使用 rem */
+        }
+        .item:last-child {
+            border-bottom: none;
+        }
+        .item a {
+            display: block; /* 使链接占满整个 item 区域 */
+            color: #2c3e50; /* 默认文字颜色 */
+            text-decoration: none;
+            padding: 0.5rem 0; /* 内边距 */
+            border-radius: 0.3rem; /* 轻微圆角 */
+            transition: background-color 0.2s, color 0.2s;
+        }
+        .item a:hover {
+            background-color: #e3f2fd; /* 悬停背景色 */
+            color: #1976d2; /* 悬停文字颜色 */
+        }
+        .item .name {
+            font-weight: 500;
+            font-size: 1rem; /* 使用 rem */
+        }
+        /* .item .code 样式保留，但元素不再渲染 */
+        .item .code {
+            color: #7f8c8d;
+            font-family: 'Courier New', monospace;
+            font-size: 0.85rem; /* 使用 rem */
+            margin-top: 0.25rem; /* 使用 rem */
+            display: inline-block;
+            /* display: none; /* 如果想彻底隐藏，可以启用这行 */ */
+        }
+
+        /* --- 无搜索结果提示 --- */
+        #noResults {
+            text-align: center;
+            padding: 1.875rem; /* 使用 rem */
+            color: #95a5a6;
+            display: none; /* 默认隐藏 */
+        }
+        #noResults i {
+            font-size: 1.875rem; /* 使用 rem */
+            margin-bottom: 0.625rem; /* 使用 rem */
+            display: block;
+        }
+
+        /* --- 友链区域样式 --- */
+        #extensionArea {
+            max-width: 75rem; /* 1200px / 16px */
+            margin: 1.25rem auto; /* 使用 rem */
+            padding: 0 1.25rem; /* 使用 rem */
+        }
+        #linksSection {
+            background-color: #f8f9fa;
+            padding: 1.25rem; /* 使用 rem */
+            border-radius: 0.625rem; /* 使用 rem */
+            margin-top: 1.25rem; /* 使用 rem */
+            box-shadow: 0 0.3125rem 0.9375rem rgba(0,0,0,0.05); /* 使用 rem */
+        }
+        #linksSection h3 {
+            color: #2c3e50;
+            margin-bottom: 0.9375rem; /* 使用 rem */
+            text-align: center;
+            font-size: 1.125rem; /* 使用 rem */
+        }
+        .links-grid {
+            display: flex;
+            flex-wrap: wrap; /* 自动换行 */
+            gap: 0.625rem; /* 使用 rem */
+            justify-content: center;
+        }
+        .link-item {
+            background-color: white;
+            padding: 0.625rem 0.9375rem; /* 使用 rem */
+            border-radius: 0.3125rem; /* 使用 rem */
+            box-shadow: 0 0.125rem 0.3125rem rgba(0,0,0,0.1); /* 使用 rem */
+            transition: transform 0.2s, box-shadow 0.2s;
+            min-width: 10rem; /* 最小宽度，防止过度挤压 */
+            text-align: center; /* 文字居中 */
+        }
+        .link-item:hover {
+            transform: translateY(-0.125rem); /* 使用 rem */
+            box-shadow: 0 0.25rem 0.5rem rgba(0,0,0,0.15); /* 使用 rem */
+        }
+        .link-item a {
+            text-decoration: none;
+            color: #3498db;
+            font-weight: 500;
+            font-size: 1rem; /* 使用 rem */
+        }
+        .link-item a:hover {
+            color: #e74c3c;
+            text-decoration: underline;
+        }
+
+        /* --- 底部导航栏样式 --- */
+        .bottom-nav {
+            position: fixed; /* 固定定位 */
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(90deg, #2c3e50, #34495e);
+            display: flex; /* 使用Flexbox布局 */
+            justify-content: space-around;
+            align-items: center;
+            padding: 0.75rem 0; /* 使用 rem */
+            box-shadow: 0 -0.125rem 0.625rem rgba(0,0,0,0.1); /* 使用 rem */
+            z-index: 1000; /* 确保在最顶层 */
+        }
+        .nav-item {
+            flex: 1;
+            text-align: center;
+            color: white;
+            text-decoration: none;
+            font-size: 0.85rem; /* 使用 rem */
+            transition: color 0.3s;
+        }
+        .nav-item i {
+            display: block;
+            font-size: 1.4rem; /* 使用 rem */
+            margin-bottom: 0.25rem; /* 使用 rem */
+        }
+        .nav-item:hover {
+            color: #3498db;
+        }
+        /* 为当前页面或激活的导航项添加样式 (示例) */
+        .nav-item.active {
+            color: #e74c3c;
+        }
+
+        /* --- 响应式设计 --- */
+        /* 在较小的屏幕上调整字体和间距 */
+        @media (max-width: 768px) {
+            html {
+                font-size: 14px; /* 稍微小一点的基准字体 */
+            }
+            header h1 {
+                font-size: 1.375rem; /* ~22px */
+            }
+            .container,
+            #extensionArea {
+                padding: 0 0.875rem; /* 减小内边距 */
+            }
+            .category h2,
+            #linksSection h3 {
+                font-size: 1rem; /* 减小标题字体 */
+                padding: 0.75rem 1rem; /* 减小内边距 */
+            }
+            .item,
+            .link-item {
+                padding: 0.625rem 0; /* 减小内边距 */
+                font-size: 0.9375rem; /* ~15px */
+            }
+            .nav-item i {
+                font-size: 1.2rem; /* 减小图标 */
+            }
+        }
+
+        @media (max-width: 480px) {
+            html {
+                font-size: 13px; /* 更小的基准字体 */
+            }
+            header h1 {
+                font-size: 1.25rem; /* ~20px */
+            }
+            .search-container {
+                padding: 0.625rem; /* 减小内边距 */
+            }
+            #searchInput {
+                padding: 0.625rem 1rem; /* 减小内边距 */
+            }
+            .links-grid {
+                gap: 0.5rem; /* 减小间距 */
+            }
+            .link-item {
+                min-width: 8rem; /* 调整最小宽度 */
+                padding: 0.5rem; /* 减小内边距 */
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+
+    <header>
+        <h1><i class="fas fa-server"></i> KyKyKy - 系统镜像库</h1>
+        <p>基于 https://kykyky.jkun.cf/ 整理 | 作者抖音: shenlilinghuaasd</p>
+    </header>
+
+    <main class="container">
+        <div class="search-container">
+            <input type="text" id="searchInput" placeholder="搜索系统名称或代码...">
+        </div>
+
+        <div id="noResults">
+            <i class="fas fa-search"></i>
+            <h3>未找到匹配项</h3>
+            <p>请尝试更换关键词</p>
+        </div>
+
+        <!-- 内容区域将由JavaScript动态填充 -->
+        <div id="contentArea"></div>
+    </main>
+
+    <!-- 预留的扩展区域 (用于友链) -->
+    <div id="extensionArea">
+        <!-- 友链内容由 renderExtensionArea 函数填充 -->
+    </div>
+
+    <!-- 底部导航栏 -->
+    <nav class="bottom-nav" id="bottomNav">
+        <!-- 导航项将由JavaScript动态填充 -->
+    </nav>
+
+    <script>
+        // --- 数据中心 ---
+        // 所有资源信息都集中在这里管理，包含下载链接
+        // 注意：这里的链接是示例链接，需要替换为实际的下载地址
+        const data = {
+            originalWindows: {
+                name: "原版Windows",
+                icon: "fab fa-windows",
+                items: [
+                    { name: "Windows NT 4.0 Server", code: "sc_winnt_4.0_svr", url: "https://example.com/download/sc_winnt_4.0_svr.iso" },
+                    { name: "x86 Windows 2000", code: "Windows 2000", url: "https://example.com/download/Windows_2000.iso" },
+                    { name: "Windows Server 2003 R2", code: "cn_win_srv_2003_r2_enterprise_with_sp2_vl_cd1", url: "https://example.com/download/cn_win_srv_2003_r2_enterprise_with_sp2_vl_cd1.iso" },
+                    { name: "x86 Windows XP", code: "Windows XP Pro SP3 x86", url: "https://example.com/download/Windows_XP_Pro_SP3_x86.iso" },
+                    { name: "Windows Vista", code: "cn_windows_vista_enterprise_with_sp2_x64_dvd", url: "https://example.com/download/cn_windows_vista_enterprise_with_sp2_x64_dvd.iso" },
+                    { name: "Windows Thin PC", code: "en_windows_thin_pc_x86_697681", url: "https://example.com/download/en_windows_thin_pc_x86_697681.iso" },
+                    { name: "x64 Windows 7", code: "cn_windows_7_professional_x64_dvd_x15-65791", url: "https://example.com/download/cn_windows_7_professional_x64_dvd_x15-65791.iso" },
+                    { name: "x64 Windows 8", code: "cn_windows_8_x64_dvd", url: "https://example.com/download/cn_windows_8_x64_dvd.iso" },
+                    { name: "x64 Windows 8.1", code: "cn_windows_8_professional_x64", url: "https://example.com/download/cn_windows_8_professional_x64.iso" },
+                    { name: "x86 Windows 8.1", code: "cn_windows_8_1_pro_vl_x86_dvd_2972620", url: "https://example.com/download/cn_windows_8_1_pro_vl_x86_dvd_2972620.iso" },
+                    { name: "x64 Windows 10", code: "Win10_22H2_Chinese_Simplified_x64v1", url: "https://example.com/download/Win10_22H2_Chinese_Simplified_x64v1.iso" },
+                    { name: "x64 Windows 10 专业工作站版", code: "Win10 Pro专业工作站版_x64_22H2", url: "https://example.com/download/Win10_Pro专业工作站版_x64_22H2.iso" },
+                    { name: "x64 Windows 11", code: "Win11_24H2_Chinese_Simplified_x64.iso", url: "https://example.com/download/Win11_24H2_Chinese_Simplified_x64.iso" }
+                ]
+            },
+            oemSystems: {
+                name: "OEM系统",
+                icon: "fas fa-tag",
+                items: [
+                    { name: "天选OEM系统", code: "windows 10&windows11", url: "https://example.com/download/oem_windows_10_11.zip" }
+                ]
+            },
+            linuxSystems: {
+                name: "Linux系统",
+                icon: "fab fa-linux",
+                items: [
+                    { name: "Android x86 4.4", code: "android-x86-4.4", url: "https://example.com/download/android-x86-4.4.iso" },
+                    { name: "Kali Linux", code: "kali-linux-installer-purple-amd64", url: "https://example.com/download/kali-linux-installer-purple-amd64.iso" },
+                    { name: "Ubuntu 20.04", code: "ubuntu-20.04-desktop-amd64", url: "https://example.com/download/ubuntu-20.04-desktop-amd64.iso" }
+                ]
+            },
+            info: {
+                name: "说明信息",
+                icon: "fas fa-info-circle",
+                items: [
+                    { name: "作者抖音号", code: "shenlilinghuaasd", url: "https://douyin.com/user/shenlilinghuaasd" }, // 示例链接
+                    { name: "镜像提供", code: "用户38", url: "#" } // 示例链接
+                ]
+            }
+        };
+
+        // --- 友链数据 ---
+        const linksData = [
+            { name: "KyKyKy镜像站", url: "https://kykyky.jkun.cf/" },
+            { name: "抖音 - shenlilinghuaasd", url: "https://douyin.com/user/shenlilinghuaasd" }, // 示例链接
+            { name: "其他镜像站A", url: "#" },
+            { name: "其他镜像站B", url: "#" },
+            { name: "技术博客", url: "#" }
+        ];
+
+        // --- DOM 元素引用 (缓存) ---
+        let contentArea, bottomNav, searchInput, noResultsDiv, extensionArea;
+        let allItems, allCategories; // 搜索时用到的缓存元素
+
+        // --- 页面初始化 ---
+        function initPage() {
+            // 获取DOM元素引用
+            contentArea = document.getElementById('contentArea');
+            bottomNav = document.getElementById('bottomNav');
+            searchInput = document.getElementById('searchInput');
+            noResultsDiv = document.getElementById('noResults');
+            extensionArea = document.getElementById('extensionArea'); // 获取扩展区域
+
+            renderCategories();
+            renderNavigation();
+            renderExtensionArea(); // 渲染扩展区域 (友链)
+            attachEventListeners(); // 统一管理事件监听
+        }
+
+        // --- 统一管理事件监听 ---
+        function attachEventListeners() {
+            // 使用事件委托处理搜索输入
+            document.addEventListener('input', handleSearchInput);
+        }
+
+        // --- 处理搜索输入 (事件委托) ---
+        let searchTimeout; // 防抖定时器 (预留)
+        function handleSearchInput(e) {
+            if (e.target.id === 'searchInput') {
+                // 防抖逻辑 (预留)
+                // clearTimeout(searchTimeout);
+                // searchTimeout = setTimeout(() => {
+                    performSearch(e.target.value);
+                // }, 300); // 延迟300ms执行搜索
+                performSearch(e.target.value); // 立即执行搜索
+            }
+        }
+
+        // --- 执行搜索逻辑 ---
+        function performSearch(searchTerm) {
+            searchTerm = searchTerm.toLowerCase().trim();
+
+            // 首次搜索时缓存元素 (性能优化)
+            if (!allItems || !allCategories) {
+                allItems = document.querySelectorAll('.item a'); // 搜索目标改为链接
+                allCategories = document.querySelectorAll('.category');
+            }
+
+            let hasVisibleItem = false;
+
+            // 遍历所有项目链接，进行隐藏/显示判断
+            allItems.forEach(link => {
+                const textContent = link.textContent.toLowerCase();
+                const codeContent = link.getAttribute('data-code') ? link.getAttribute('data-code').toLowerCase() : ''; // 检查code
+                if (textContent.includes(searchTerm) || codeContent.includes(searchTerm)) {
+                    link.style.display = '';
+                    link.closest('.item').style.display = ''; // 隐藏父级.item
+                    link.closest('.category').style.display = '';
+                    hasVisibleItem = true;
+                } else {
+                    link.style.display = 'none';
+                    link.closest('.item').style.display = 'none'; // 隐藏父级.item
+                }
+            });
+
+            // 遍历所有分类，根据其内部可见项目数量进行隐藏/显示判断
+            allCategories.forEach(category => {
+                const visibleItems = category.querySelectorAll('.item:not([style*="display: none"])');
+                if (visibleItems.length === 0 && searchTerm !== '') {
+                    category.style.display = 'none';
+                } else {
+                    category.style.display = '';
+                }
+            });
+
+            // 控制“无结果”提示
+            if (searchTerm && !hasVisibleItem) {
+                noResultsDiv.style.display = 'block';
+            } else {
+                noResultsDiv.style.display = 'none';
+            }
+        }
+
+
+        // --- 渲染内容卡片 ---
+        function renderCategories() {
+            contentArea.innerHTML = ''; // 清空现有内容
+            Object.keys(data).forEach(key => {
+                const categoryData = data[key];
+                const categoryElement = document.createElement('section');
+                categoryElement.className = 'category';
+                categoryElement.id = key; // 设置ID用于导航
+
+                let itemsHTML = '';
+                categoryData.items.forEach(item => {
+                    // 将 name 包装在 a 标签内，code 存储在 data-code 属性中，但不在页面上显示
+                    itemsHTML += `
+                        <div class="item">
+                            <a href="${item.url}" target="_blank" rel="noopener noreferrer" data-code="${item.code}">
+                                <div class="name">${item.name}</div>
+                                <!-- Code 隐藏，但仍用于搜索: <div class="code">Code: ${item.code}</div> -->
+                            </a>
+                        </div>
+                    `;
+                });
+
+                categoryElement.innerHTML = `
+                    <h2><i class="${categoryData.icon}"></i> ${categoryData.name}</h2>
+                    <div class="item-list">${itemsHTML}</div>
+                `;
+                contentArea.appendChild(categoryElement);
+            });
+            // 重置缓存，因为内容已更新
+            allItems = null;
+            allCategories = null;
+        }
+
+        // --- 渲染底部导航栏 ---
+        function renderNavigation() {
+            bottomNav.innerHTML = ''; // 清空现有导航
+            Object.keys(data).forEach(key => {
+                const categoryData = data[key];
+                const navItemElement = document.createElement('a');
+                navItemElement.href = `#${key}`;
+                navItemElement.className = 'nav-item';
+                navItemElement.innerHTML = `
+                    <i class="${categoryData.icon}"></i>
+                    <span>${categoryData.name.split(' ')[0]}</span> <!-- 显示名称第一个词 -->
+                `;
+                bottomNav.appendChild(navItemElement);
+            });
+            // 为导航项添加点击事件
+            attachNavigationListeners();
+        }
+
+        // --- 为导航项添加点击事件 ---
+        function attachNavigationListeners() {
+            document.querySelectorAll('.nav-item').forEach(anchor => {
+                anchor.removeEventListener('click', smoothScroll); // 移除旧事件（如果存在）
+                anchor.addEventListener('click', smoothScroll);
+            });
+        }
+
+        // --- 平滑滚动函数 ---
+        function smoothScroll(e) {
+            e.preventDefault();
+            const targetId = this.getAttribute('href');
+            const targetElement = document.querySelector(targetId);
+            if (targetElement) {
+                window.scrollTo({
+                    top: targetElement.offsetTop - 5 * 16, // 使用 rem 基准计算 (5rem = 5 * 16px)，更适应缩放
+                    behavior: 'smooth'
+                });
+            }
+        }
+
+        // --- 渲染友链区域 ---
+        function renderExtensionArea() {
+            const linksSection = document.createElement('div');
+            linksSection.id = 'linksSection';
+            linksSection.innerHTML = `
+                <h3><i class="fas fa-link"></i> 友情链接</h3>
+                <div class="links-grid">
+                    ${linksData.map(link => 
+                        `<div class="link-item">
+                            <a href="${link.url}" target="_blank" rel="noopener noreferrer">${link.name}</a>
+                        </div>`
+                    ).join('')}
+                </div>
+            `;
+            extensionArea.appendChild(linksSection);
+        }
+
+
+        // 页面加载完成后执行初始化
+        document.addEventListener('DOMContentLoaded', initPage);
+    </script>
+
+</body>
+</html>
